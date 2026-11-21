@@ -16,7 +16,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.eclipse.che</groupId>
     <artifactId>che-server</artifactId>
-    <version>7.125.0-SNAPSHOT</version>
+    <version>7.126.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Che Server</name>
     <description>Eclipse Che Server</description>
@@ -49,10 +49,11 @@
         <aopalliance.version>1.0</aopalliance.version>
         <ch.qos.logback.version>1.5.28</ch.qos.logback.version>
         <com.auth0.jwks-rsa.version>0.22.1</com.auth0.jwks-rsa.version>
+        <com.fasterxml.jackson.version>2.23.0</com.fasterxml.jackson.version>
         <com.github.kirviq.dumbster.version>1.7.1</com.github.kirviq.dumbster.version>
         <com.google.code.guice.version>5.0.1</com.google.code.guice.version>
         <com.google.errorprone>2.42.0</com.google.errorprone>
-        <com.google.guava.version>32.1.2-jre</com.google.guava.version>
+        <com.google.guava.version>33.8.0-jre</com.google.guava.version>
         <com.google.http-client.version>2.1.0</com.google.http-client.version>
         <com.google.oauth-client.version>1.34.1</com.google.oauth-client.version>
         <com.googlecode.gson.version>2.13.2</com.googlecode.gson.version>
@@ -100,7 +101,7 @@
         <license_contributor>Red Hat, Inc. - initial API and implementation</license_contributor>
         <?SORTPOM IGNORE?>
         <build.info>${project.version}</build.info>
-        <che.version>7.125.0-SNAPSHOT</che.version>
+        <che.version>7.126.0-SNAPSHOT</che.version>
         <specification.version>1.0-beta2</specification.version>
         <?SORTPOM RESUME?>
         <license_copyrightOwner>Red Hat, Inc.</license_copyrightOwner>
@@ -138,7 +139,7 @@
         <org.apache.maven.plugin-testing.maven-plugin-testing-harness.version>3.5.0</org.apache.maven.plugin-testing.maven-plugin-testing-harness.version>
         <org.apache.maven.plugin-tools.plugin-annotations.version>3.15.2</org.apache.maven.plugin-tools.plugin-annotations.version>
         <org.apache.maven.version>3.9.12</org.apache.maven.version>
-        <org.apache.tomcat.version>11.0.22</org.apache.tomcat.version>
+        <org.apache.tomcat.version>11.0.29</org.apache.tomcat.version>
         <org.codehaus.plexus.utils.version>4.0.2</org.codehaus.plexus.utils.version>
         <org.eclipse.jetty.version>11.0.26</org.eclipse.jetty.version>
         <org.eclipse.persistence.eclipselink.version>4.0.8</org.eclipse.persistence.eclipselink.version>
@@ -180,6 +181,11 @@
                 <groupId>com.auth0</groupId>
                 <artifactId>jwks-rsa</artifactId>
                 <version>${com.auth0.jwks-rsa.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${com.fasterxml.jackson.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.tomakehurst</groupId>
