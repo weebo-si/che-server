@@ -18,6 +18,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.eclipse.che.dto.server.DtoFactory.newDto;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -94,7 +96,7 @@ public class ForgejoOAuthTokenFetcherTest {
             .withToken("oauthtoken")
             .withRefreshToken("refresh")
             .withExpiresIn(3600);
-    when(oAuthAPI.getOrRefreshToken("forgejo")).thenReturn(oAuthToken);
+    when(oAuthAPI.getOrRefreshToken(eq("forgejo"), any(), any())).thenReturn(oAuthToken);
     stubUser("oauthtoken");
 
     PersonalAccessToken token =
@@ -111,29 +113,29 @@ public class ForgejoOAuthTokenFetcherTest {
 
   @Test
   public void shouldRefreshToken() throws Exception {
-    when(oAuthAPI.refreshToken("forgejo"))
+    when(oAuthAPI.refreshToken(eq("forgejo"), any(), any()))
         .thenReturn(newDto(OAuthToken.class).withToken("refreshed"));
     stubUser("refreshed");
 
     PersonalAccessToken token =
-        oAuthTokenFetcher.refreshPersonalAccessToken(subject, wireMockServer.url("/"));
+        oAuthTokenFetcher.refreshPersonalAccessToken(subject, wireMockServer.url("/"), null);
 
     assertEquals(token.getToken(), "refreshed");
-    verify(oAuthAPI, never()).getOrRefreshToken("forgejo");
+    verify(oAuthAPI, never()).getOrRefreshToken(eq("forgejo"), any(), any());
   }
 
   @Test(
       expectedExceptions = ScmUnauthorizedException.class,
       expectedExceptionsMessageRegExp = "Username is not authorized in forgejo OAuth provider.")
   public void shouldThrowUnauthorizedExceptionWhenUserNotLoggedIn() throws Exception {
-    when(oAuthAPI.getOrRefreshToken("forgejo")).thenThrow(UnauthorizedException.class);
+    when(oAuthAPI.getOrRefreshToken(eq("forgejo"), any(), any())).thenThrow(UnauthorizedException.class);
 
     oAuthTokenFetcher.fetchPersonalAccessToken(subject, wireMockServer.url("/"));
   }
 
   @Test(expectedExceptions = ScmUnauthorizedException.class)
   public void shouldThrowUnauthorizedExceptionWhenTokenRejected() throws Exception {
-    when(oAuthAPI.getOrRefreshToken("forgejo"))
+    when(oAuthAPI.getOrRefreshToken(eq("forgejo"), any(), any()))
         .thenReturn(newDto(OAuthToken.class).withToken("revoked"));
     stubFor(get(urlEqualTo("/api/v1/user")).willReturn(aResponse().withStatus(401)));
 
@@ -145,7 +147,7 @@ public class ForgejoOAuthTokenFetcherTest {
       expectedExceptionsMessageRegExp =
           "Current token doesn't have the necessary privileges.*read:user, write:repository.*")
   public void shouldThrowCommunicationExceptionWhenTokenLacksScopes() throws Exception {
-    when(oAuthAPI.getOrRefreshToken("forgejo"))
+    when(oAuthAPI.getOrRefreshToken(eq("forgejo"), any(), any()))
         .thenReturn(newDto(OAuthToken.class).withToken("noscope"));
     stubFor(get(urlEqualTo("/api/v1/user")).willReturn(aResponse().withStatus(403)));
 
@@ -278,14 +280,14 @@ public class ForgejoOAuthTokenFetcherTest {
 
   @Test(expectedExceptions = UnknownScmProviderException.class)
   public void shouldThrowUnknownScmProviderWhenProviderNotFound() throws Exception {
-    when(oAuthAPI.getOrRefreshToken("forgejo")).thenThrow(new NotFoundException("not found"));
+    when(oAuthAPI.getOrRefreshToken(eq("forgejo"), any(), any())).thenThrow(new NotFoundException("not found"));
 
     oAuthTokenFetcher.fetchPersonalAccessToken(subject, wireMockServer.url("/"));
   }
 
   @Test(expectedExceptions = ScmCommunicationException.class)
   public void shouldThrowCommunicationExceptionOnServerError() throws Exception {
-    when(oAuthAPI.getOrRefreshToken("forgejo")).thenThrow(new ServerException("error"));
+    when(oAuthAPI.getOrRefreshToken(eq("forgejo"), any(), any())).thenThrow(new ServerException("error"));
 
     oAuthTokenFetcher.fetchPersonalAccessToken(subject, wireMockServer.url("/"));
   }

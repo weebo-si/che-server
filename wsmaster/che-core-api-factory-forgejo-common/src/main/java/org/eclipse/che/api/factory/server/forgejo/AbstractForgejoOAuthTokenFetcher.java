@@ -69,19 +69,23 @@ public class AbstractForgejoOAuthTokenFetcher implements PersonalAccessTokenFetc
   }
 
   @Override
-  public PersonalAccessToken refreshPersonalAccessToken(Subject cheSubject, String scmServerUrl)
+  public PersonalAccessToken refreshPersonalAccessToken(
+      Subject cheSubject, String scmServerUrl, @Nullable String namespaceName)
       throws ScmUnauthorizedException, ScmCommunicationException, UnknownScmProviderException {
-    return fetchOrRefreshPersonalAccessToken(cheSubject, scmServerUrl, true);
+    return fetchOrRefreshPersonalAccessToken(cheSubject, scmServerUrl, namespaceName, true);
   }
 
   @Override
   public PersonalAccessToken fetchPersonalAccessToken(Subject cheSubject, String scmServerUrl)
       throws ScmUnauthorizedException, ScmCommunicationException, UnknownScmProviderException {
-    return fetchOrRefreshPersonalAccessToken(cheSubject, scmServerUrl, false);
+    return fetchOrRefreshPersonalAccessToken(cheSubject, scmServerUrl, null, false);
   }
 
   private PersonalAccessToken fetchOrRefreshPersonalAccessToken(
-      Subject cheSubject, String scmServerUrl, boolean forceRefreshToken)
+      Subject cheSubject,
+      String scmServerUrl,
+      @Nullable String namespaceName,
+      boolean forceRefreshToken)
       throws ScmUnauthorizedException, ScmCommunicationException, UnknownScmProviderException {
     scmServerUrl = trimEnd(scmServerUrl, '/');
     ForgejoApiClient forgejoApiClient = getApiClient(scmServerUrl);
@@ -99,8 +103,8 @@ public class AbstractForgejoOAuthTokenFetcher implements PersonalAccessTokenFetc
     try {
       OAuthToken oAuthToken =
           forceRefreshToken
-              ? oAuthAPI.refreshToken(providerName)
-              : oAuthAPI.getOrRefreshToken(providerName);
+              ? oAuthAPI.refreshToken(providerName, cheSubject, namespaceName)
+              : oAuthAPI.getOrRefreshToken(providerName, cheSubject, namespaceName);
       String tokenName = NameGenerator.generate(OAUTH_2_PREFIX, 5);
       String tokenId = NameGenerator.generate("id-", 5);
       Optional<Pair<Boolean, String>> valid =
